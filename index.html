@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标题平台分类器 · 在线体验</title>
+<style>
+  :root{
+    --bg:#F7F4EE; --ink:#1F2430; --muted:#5C6470; --faint:#8D939C;
+    --accent:#B84A32; --accent-soft:#F6E2DA; --teal:#2C6E6A; --teal-soft:#DDEBE8;
+    --gold:#9A6B1F; --gold-soft:#F6ECD8; --card:#FFFFFF; --line:#E2DACD;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1000px; margin:0 auto; padding:34px 20px 40px;}
+  header .kicker{color:var(--accent); font-weight:700; font-size:13px; letter-spacing:.06em;}
+  header h1{font-size:34px; line-height:1.25; margin:10px 0 8px; font-weight:800;}
+  header .sub{font-size:16px; color:var(--muted); margin:0 0 6px;}
+  header .note{font-size:13px; color:var(--faint); margin:0;}
+  @media (max-width:640px){ header h1{font-size:25px;} .wrap{padding:22px 14px 30px;} }
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-top:18px;}
+  .input-card label{display:block; font-weight:700; font-size:15px; margin-bottom:8px;}
+  textarea{width:100%; font:inherit; font-size:18px; line-height:1.5; padding:12px 14px; border:1px solid #CFC6B6; border-radius:10px;
+    background:#FFFDF9; color:var(--ink); resize:vertical; min-height:66px; outline:none;}
+  textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(184,74,50,.12);}
+  .row{display:flex; align-items:center; gap:14px; margin-top:12px; flex-wrap:wrap;}
+  #goBtn{background:var(--accent); color:#fff; border:none; border-radius:10px; font:inherit; font-size:17px; font-weight:700;
+    padding:11px 26px; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.08);}
+  #goBtn:hover{filter:brightness(1.05);}
+  #goBtn:active{transform:translateY(1px);}
+  .hint{font-size:12.5px; color:var(--faint);}
+  .samples{margin-top:14px; font-size:13px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .chip{font:inherit; font-size:13px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:999px;
+    padding:5px 12px; cursor:pointer; max-width:100%; text-align:left;}
+  .chip:hover{border-color:var(--accent); color:var(--accent);}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px;}
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} }
+  .grid2 .card{margin-top:0;}
+  .sec-label{font-size:12.5px; font-weight:700; color:var(--accent); letter-spacing:.04em;}
+  .pred-name{font-size:40px; font-weight:800; line-height:1.2; margin:4px 0 2px;}
+  .conf{font-size:15px; color:var(--muted);}
+  .conf b{color:var(--ink); font-size:18px;}
+  .warn{margin-top:12px; background:var(--gold-soft); border:1px solid #E4CFA0; color:#6E4A10; border-radius:10px; padding:10px 12px; font-size:14.5px; font-weight:700;}
+  .ok{margin-top:12px; background:var(--teal-soft); border:1px solid #BFDAD5; color:#1F504C; border-radius:10px; padding:10px 12px; font-size:14px;}
+  .bars{margin-top:14px;}
+  .bar-row{display:grid; grid-template-columns:58px 1fr 54px; gap:8px; align-items:center; font-size:13.5px; margin-top:6px;}
+  .bar-track{height:12px; background:#EFEAE0; border-radius:6px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--teal); border-radius:6px;}
+  .bar-fill.top{background:var(--accent);}
+  .bar-row.win{font-weight:700;}
+  .fit-list{margin:8px 0 0; padding-left:18px;}
+  .fit-list li{margin:6px 0; font-size:14.5px;}
+  .fit-list li:only-child{list-style:none; margin-left:-18px;}
+  .ev-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .ev{background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:14px;}
+  .small{font-size:12px; color:var(--faint); margin-top:8px;}
+  .guide h3{margin:0 0 8px; font-size:16px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th,td{border-bottom:1px solid #EEE8DD; padding:7px 6px; text-align:left; vertical-align:top;}
+  th{color:var(--muted); font-weight:700; font-size:12.5px; background:#FBF9F4;}
+  .tpl{margin-top:10px; font-size:13px; color:var(--muted); background:var(--bg); border-radius:8px; padding:8px 10px;}
+  .disclaimer{margin-top:16px; font-size:12.5px; color:var(--faint); text-align:center;}
+  footer{margin-top:24px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; line-height:1.8;}
+  footer a{color:var(--faint);}
+  #error{display:none; margin-top:12px; background:#F6E2DA; border:1px solid #E9BCAE; color:#7A2A17; border-radius:10px; padding:10px 12px; font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">新闻标题跨平台归属分类器 · 在线体验</div>
+    <h1>同一条新闻，标题像发在哪个平台？</h1>
+    <p class="sub">输入一条标题 → ① 它最像发在哪个平台　② 哪儿不太像　③ 想改发到别的平台怎么改</p>
+    <p class="note">公众号 / 微博 / 小红书 三分类 · 只看标题文字（发布前拿得到的信息）· 不读点赞、评论等发布后数据</p>
+  </header>
+
+  <main>
+    <section class="card input-card">
+      <label for="titleInput">输入一条标题</label>
+      <textarea id="titleInput" rows="2" placeholder="把准备发的标题粘在这里…"></textarea>
+      <div class="row">
+        <button id="goBtn" type="button">判断并诊断</button>
+        <span class="hint">按 Ctrl + Enter 也可以</span>
+      </div>
+      <div class="samples" id="samples">
+        <span>试试示例：</span>
+        <button class="chip" type="button" data-title="【独家专访】走进幕后：一位配音演员的二十年">陌生专访标题（会提示转人工）</button>
+        <button class="chip" type="button" data-title="《新闻女王2》定档12月8日，佘诗曼马国明重返新闻部，原班人马再聚首">剧集定档标题</button>
+        <button class="chip" type="button" data-title="谁懂啊！这部剧大结局我哭了一整晚😭">口语感叹标题</button>
+      </div>
+      <div id="error"></div>
+    </section>
+
+    <div id="result" hidden>
+      <div class="grid2">
+        <section class="card">
+          <div class="sec-label">判断结果</div>
+          <div class="pred-name" id="predName">—</div>
+          <div class="conf">置信度 <b id="confVal">—</b>（阈值 <span id="tauVal">0.43</span>）</div>
+          <div id="reviewBox"></div>
+          <div class="bars" id="bars"></div>
+        </section>
+        <section class="card">
+          <div class="sec-label">哪儿不像（和预测平台的常见写法比）</div>
+          <ul class="fit-list" id="fitList"></ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="sec-label">判断依据</div>
+        <div id="evDesc" style="font-size:14.5px;margin-top:6px;"></div>
+        <div class="ev-chips" id="evChips"></div>
+        <div class="small">以上是模型在这条标题里最“看重”的字词片段（模型系数，不是因果规律）；它只说明模型为什么这么判。</div>
+      </section>
+
+      <div class="grid2" id="guides"></div>
+
+      <div class="disclaimer">提示只描述与历史写法的偏离，不构成因果结论；最终标题请编辑人工拍板。</div>
+    </div>
+  </main>
+
+  <footer>
+    训练数据：900 条真实公开标题（公众号 / 微博 / 小红书 各 300）· 锁死测试集 180 条 Macro-F1 0.9115 · 人工复核阈值 0.43<br>
+    本页纯前端离线运行：模型与统计量已随页面下载，输入内容不上传、不保存。
+  </footer>
+</div>
+
+<script src="model.js"></script>
+<script src="classifier.js"></script>
+<script>
+(function(){
+  var M = window.MODEL_DATA;
+  var C = window.TitleClassifier;
+  var $ = function(id){ return document.getElementById(id); };
+  var input = $("titleInput"), errBox = $("error");
+
+  function showError(msg){ errBox.textContent = msg; errBox.style.display = "block"; }
+  function clearError(){ errBox.style.display = "none"; errBox.textContent = ""; }
+
+  function render(title){
+    if(!title || !title.trim()){ showError("请先输入一条标题"); return; }
+    clearError();
+    var r;
+    try{ r = C.classify(title, M); }
+    catch(e){ showError("运行出错：" + e.message); return; }
+
+    $("predName").textContent = r.predicted;
+    $("confVal").textContent = r.confidence.toFixed(3);
+    $("tauVal").textContent = r.threshold;
+
+    // 复核提示
+    var rb = $("reviewBox"); rb.innerHTML = "";
+    var box = document.createElement("div");
+    if(r.needs_review){
+      box.className = "warn";
+      box.textContent = "⚠ 置信度 " + r.confidence.toFixed(3) + " 低于阈值 " + r.threshold + "：建议转编辑人工复核，不要直接自动采用。";
+    } else {
+      box.className = "ok";
+      box.textContent = "置信度 " + r.confidence.toFixed(3) + " ≥ 阈值 " + r.threshold + "：模型给出建议，仍由编辑确认。";
+    }
+    rb.appendChild(box);
+
+    // 概率条
+    var bars = $("bars"); bars.innerHTML = "";
+    M.labels.forEach(function(p){
+      var v = r.proba[p] || 0;
+      var row = document.createElement("div");
+      row.className = "bar-row" + (p === r.predicted ? " win" : "");
+      var lab = document.createElement("span"); lab.textContent = p;
+      var track = document.createElement("div"); track.className = "bar-track";
+      var fill = document.createElement("div"); fill.className = "bar-fill" + (p === r.predicted ? " top" : "");
+      fill.style.width = Math.max(1, Math.round(v * 100)) + "%";
+      track.appendChild(fill);
+      var num = document.createElement("span"); num.textContent = (v * 100).toFixed(1) + "%";
+      row.appendChild(lab); row.appendChild(track); row.appendChild(num); bars.appendChild(row);
+    });
+
+    // 哪儿不像
+    var ul = $("fitList"); ul.innerHTML = "";
+    r.fit_notes.forEach(function(note){
+      var li = document.createElement("li"); li.textContent = note; ul.appendChild(li);
+    });
+
+    // 判断依据
+    var frags = (r.evidence && r.evidence.length) ? r.evidence : (r.fallback_fragments || []).slice(0, 6);
+    var chips = $("evChips"); chips.innerHTML = "";
+    if(frags.length){
+      frags.forEach(function(f){
+        var s = document.createElement("span"); s.className = "ev"; s.textContent = f; chips.appendChild(s);
+      });
+      $("evDesc").textContent = "模型把这条标题判成「" + r.predicted + "」，靠的是下面这些字词片段（只说明模型怎么判，不是因果规律）：";
+    } else {
+      $("evDesc").textContent = "这条标题里没有模型熟悉的高权字词片段，判断主要来自整体字词分布；置信度不高时会按阈值提示转人工复核。";
+    }
+
+    // 改发到另外两个平台
+    var gwrap = $("guides"); gwrap.innerHTML = "";
+    M.labels.forEach(function(p){
+      if(p === r.predicted) return;
+      var g = r.guides[p];
+      var card = document.createElement("section"); card.className = "card guide";
+      var h3 = document.createElement("h3"); h3.textContent = "想改发到「" + p + "」？照着下面改";
+      card.appendChild(h3);
+      var table = document.createElement("table");
+      var thead = document.createElement("thead");
+      var trh = document.createElement("tr");
+      ["项目","现在","平台常见","怎么改"].forEach(function(t){ var th = document.createElement("th"); th.textContent = t; trh.appendChild(th); });
+      thead.appendChild(trh); table.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      g.steps.forEach(function(st){
+        var tr = document.createElement("tr");
+        ["项目","现在","平台常见","怎么改"].forEach(function(k){ var td = document.createElement("td"); td.textContent = st[k]; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); card.appendChild(table);
+      if(g.template){ var tp = document.createElement("div"); tp.className = "tpl"; tp.textContent = g.template; card.appendChild(tp); }
+      gwrap.appendChild(card);
+    });
+
+    $("result").hidden = false;
+    $("result").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  $("goBtn").addEventListener("click", function(){ render(input.value); });
+  input.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key === "Enter"){ render(input.value); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(btn){
+    btn.addEventListener("click", function(){ input.value = btn.getAttribute("data-title"); render(input.value); });
+  });
+
+  // 支持 ?q=标题 直接出结果（方便分享 / 现场演示）
+  try{
+    var q = new URLSearchParams(window.location.search).get("q");
+    if(q){ input.value = q; render(q); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
